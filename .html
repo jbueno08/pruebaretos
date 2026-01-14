@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Retos Atrevidos</title>
+
+<style>
+body {
+    margin: 0;
+    background: #1e1e1e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* iPhone frame */
+.iphone {
+    width: 430px;
+    height: 932px;
+    background: #fff;
+    border-radius: 45px;
+    box-shadow: 0 0 40px rgba(0,0,0,.6);
+    overflow: hidden;
+    position: relative;
+}
+
+.notch {
+    width: 200px;
+    height: 35px;
+    background: #000;
+    border-radius: 0 0 20px 20px;
+    margin: auto;
+}
+
+header {
+    background: linear-gradient(135deg, #ff2f6e, #ff6b81);
+    color: #fff;
+    text-align: center;
+    padding: 20px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.screen {
+    display: none;
+    padding: 20px;
+}
+
+.screen.active {
+    display: block;
+}
+
+.card {
+    background: #f7f7f7;
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.btn {
+    width: 100%;
+    padding: 15px;
+    border-radius: 15px;
+    border: none;
+    font-size: 17px;
+    margin-top: 10px;
+    cursor: pointer;
+    color: #fff;
+    background: #ff2f6e;
+}
+
+.btn.alt {
+    background: #6c63ff;
+}
+
+.btn.shot {
+    background: #2f9e44;
+}
+
+.counter {
+    font-size: 40px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+footer {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    padding: 15px;
+    background: #fff;
+    border-top: 1px solid #ddd;
+}
+
+footer span {
+    font-size: 22px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="iphone">
+    <div class="notch"></div>
+    <header>🔥 Retos Atrevidos</header>
+
+    <!-- HOME -->
+    <div class="screen active" id="home">
+        <div class="card">
+            <h3>¿Qué tipo de reto?</h3>
+        </div>
+
+        <button class="btn" onclick="retoAtrevido()">🔥 Reto Atrevido</button>
+        <button class="btn shot" onclick="retoShot()">🥃 Reto con Shot</button>
+
+        <div class="card" id="retoCard">
+            <p>Presiona un botón para comenzar</p>
+        </div>
+    </div>
+
+    <footer>
+        <span onclick="mostrar('home')">🏠</span>
+    </footer>
+</div>
+
+<script>
+// ================== VOZ ==================
+function hablar(texto) {
+    speechSynthesis.cancel();
+    const voz = new SpeechSynthesisUtterance(texto);
+    voz.lang = "es-ES";
+    speechSynthesis.speak(voz);
+}
+
+// ================== CONTADOR ==================
+function iniciarContador(segundos, alFinal) {
+    const card = document.getElementById("retoCard");
+    let s = segundos;
+
+    hablar(`Comienza, ${segundos} segundos`);
+
+    const intervalo = setInterval(() => {
+        card.innerHTML = `
+            <h3>⏱️ Tiempo</h3>
+            <div class="counter">${s}</div>
+        `;
+        hablar(s.toString());
+        s--;
+
+        if (s < 0) {
+            clearInterval(intervalo);
+            card.innerHTML = `
+                <h3>✅ Reto completado</h3>
+                <p>Buen trabajo 🔥</p>
+            `;
+            hablar("Reto completado");
+            if (alFinal) alFinal();
+        }
+    }, 1000);
+}
+
+// ================== RETOS ==================
+const retosAtrevidos = [
+    "Besa a tu pareja por 15 segundos",
+    "Perrea con tu pareja durante 20 segundos",
+    "Tápate los ojos y recibe un beso donde quiera tu pareja",
+    "Baila lento muy pegado por 30 segundos",
+    "Beso sin usar las manos por 10 segundos",
+    "Perreo por detrás durante 15 segundos",
+    "Ojos vendados: adivina si fue beso o caricia",
+    "Baila sensual frente a tu pareja por 20 segundos",
+    "Beso intenso sin hablar después",
+    "Perreo lento subiendo la intensidad"
+];
+
+const retosShot = [
+    "Shot o beso de 10 segundos",
+    "Shot o perreo por 15 segundos",
+    "Shot o ojos vendados y beso sorpresa",
+    "Shot o baile sensual",
+    "Shot o beso sin manos"
+];
+
+let ultimoAtrevido = -1;
+let ultimoShot = -1;
+
+// ================== LOGICA ==================
+function retoAtrevido() {
+    let i;
+    do {
+        i = Math.floor(Math.random() * retosAtrevidos.length);
+    } while (i === ultimoAtrevido);
+    ultimoAtrevido = i;
+
+    const texto = retosAtrevidos[i];
+    const card = document.getElementById("retoCard");
+
+    card.innerHTML = `
+        <h3>🔥 Reto</h3>
+        <p>${texto}</p>
+        <button class="btn" onclick="iniciarContador(15)">▶ Iniciar</button>
+    `;
+
+    hablar(texto);
+}
+
+function retoShot() {
+    let i;
+    do {
+        i = Math.floor(Math.random() * retosShot.length);
+    } while (i === ultimoShot);
+    ultimoShot = i;
+
+    const texto = retosShot[i];
+    const card = document.getElementById("retoCard");
+
+    card.innerHTML = `
+        <h3>🥃 Reto con Shot</h3>
+        <p>${texto}</p>
+        <button class="btn shot" onclick="shot()">🥃 Shot</button>
+        <button class="btn" onclick="beso()">💋 Beso</button>
+    `;
+
+    hablar(texto);
+}
+
+function shot() {
+    const card = document.getElementById("retoCard");
+    card.innerHTML = `
+        <h3>🥃 Shot</h3>
+        <p>Shot bebido 🍻</p>
+        <p>Reto completado</p>
+    `;
+    hablar("Shot bebido. Reto completado");
+}
+
+function beso() {
+    iniciarContador(10);
+}
+</script>
+
+</body>
+</html>
